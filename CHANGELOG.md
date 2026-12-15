@@ -2,6 +2,33 @@
 
 All notable changes to `filament-notification-sound` will be documented in this file.
 
+## v1.0.5 - 2026-12-15
+
+The plugin now reads its config file. Until now, changing a value in `config/filament-notification-sound.php` or its `.env` variables had no effect. Fluent methods such as `->volume(0.5)` still work and take priority.
+
+### Before You Update
+
+Check any values you changed earlier in the published config file or in `.env`, because they now take effect. For example, `FILAMENT_NOTIFICATION_SOUND_ENABLED=false` now turns the sound off.
+
+The README also has new setup and upgrade instructions.
+
+### What's Changed
+
+* fix(ci): repair release, changelog and Dependabot auto-merge workflows by @moataz-01 in https://github.com/moataz-01/filament-notification-sound/pull/30
+* chore(deps-dev): bump baseline-browser-mapping from 2.9.19 to 2.11.44 by @dependabot\[bot\] in https://github.com/moataz-01/filament-notification-sound/pull/27
+* chore(deps): bump shivammathur/setup-php from 2.37.2 to 2.40.0 by @dependabot\[bot\] in https://github.com/moataz-01/filament-notification-sound/pull/20
+* chore(deps-dev): bump autoprefixer from 10.4.22 to 10.7.1 by @dependabot\[bot\] in https://github.com/moataz-01/filament-notification-sound/pull/24
+* chore(deps): bump stefanzweifel/git-auto-commit-action from 7.2.0 to 7.3.1 by @dependabot\[bot\] in https://github.com/moataz-01/filament-notification-sound/pull/21
+* chore(deps-dev): bump @tailwindcss/postcss from 4.1.17 to 4.3.5 by @dependabot\[bot\] in https://github.com/moataz-01/filament-notification-sound/pull/26
+* chore(deps-dev): bump postcss-import from 16.1.1 to 17.0.1 by @dependabot\[bot\] in https://github.com/moataz-01/filament-notification-sound/pull/28
+* chore(deps): bump softprops/action-gh-release from 3.0.1 to 3.0.5 by @dependabot\[bot\] in https://github.com/moataz-01/filament-notification-sound/pull/22
+* ci: build assets on every pull request by @moataz-01 in https://github.com/moataz-01/filament-notification-sound/pull/31
+* docs: add v1.0.4 changelog entry by @moataz-01 in https://github.com/moataz-01/filament-notification-sound/pull/32
+* docs: add v1.0.1 to v1.0.3 changelog entries by @moataz-01 in https://github.com/moataz-01/filament-notification-sound/pull/33
+* fix: read options from the config file by @moataz-01 in https://github.com/moataz-01/filament-notification-sound/pull/34
+
+**Full Changelog**: https://github.com/moataz-01/filament-notification-sound/compare/v1.0.4...v1.0.5
+
 ## v1.0.4 - 2026-12-15
 
 ### What's Changed
