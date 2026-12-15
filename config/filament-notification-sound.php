@@ -1,8 +1,12 @@
 <?php
 
+/*
+ * Defaults for every panel that registers the plugin. Fluent methods called on
+ * the plugin, such as ->volume(0.5), take priority over these values.
+ */
 return [
     /*
-     * Enable or disable notification sounds globally
+     * Enable or disable notification sounds
      */
     'enabled' => env('FILAMENT_NOTIFICATION_SOUND_ENABLED', true),
     /*

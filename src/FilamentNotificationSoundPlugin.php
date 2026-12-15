@@ -16,15 +16,16 @@ class FilamentNotificationSoundPlugin implements Plugin
 {
     use EvaluatesClosures;
 
-    protected string | Closure $soundPath = '/sounds/notification.mp3';
+    // Options left as null fall back to the config file.
+    protected string | Closure | null $soundPath = null;
 
-    protected bool | Closure $enabled = true;
+    protected bool | Closure | null $enabled = null;
 
-    protected bool | Closure $showAnimation = true;
+    protected bool | Closure | null $showAnimation = null;
 
-    protected float | Closure $volume = 1.0;
+    protected float | Closure | null $volume = null;
 
-    protected array | Closure $selectors = [];
+    protected array | Closure | null $selectors = null;
 
     public function getId(): string
     {
@@ -33,7 +34,7 @@ class FilamentNotificationSoundPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        if (! $this->evaluate($this->enabled)) {
+        if (! $this->resolveOption($this->enabled, 'enabled')) {
             return;
         }
 
@@ -52,6 +53,11 @@ class FilamentNotificationSoundPlugin implements Plugin
                 ? $this->renderScripts()
                 : '',
         );
+    }
+
+    protected function resolveOption(mixed $value, string $configKey): mixed
+    {
+        return $this->evaluate($value) ?? config("filament-notification-sound.{$configKey}");
     }
 
     protected function isCurrentPanel(string $panelId): bool
@@ -74,10 +80,10 @@ class FilamentNotificationSoundPlugin implements Plugin
             '<script>window.filamentNotificationSoundConfig = @js($config)</script>',
             [
                 'config' => [
-                    'soundPath' => $this->evaluate($this->soundPath),
-                    'showAnimation' => $this->evaluate($this->showAnimation),
-                    'volume' => $this->evaluate($this->volume),
-                    'selectors' => $this->evaluate($this->selectors),
+                    'soundPath' => $this->resolveOption($this->soundPath, 'sound_path'),
+                    'showAnimation' => (bool) $this->resolveOption($this->showAnimation, 'show_animation'),
+                    'volume' => (float) $this->resolveOption($this->volume, 'volume'),
+                    'selectors' => $this->resolveOption($this->selectors, 'selectors'),
                 ],
             ]
         );
