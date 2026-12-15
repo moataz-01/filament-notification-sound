@@ -49,3 +49,22 @@ jobs:
 
       - name: Execute tests
         run: vendor/bin/pest --ci --no-coverage
+
+  build-assets:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    name: Build assets
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build assets
+        run: npm run build
