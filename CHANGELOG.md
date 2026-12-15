@@ -24,6 +24,41 @@ All notable changes to `filament-notification-sound` will be documented in this 
 
 **Full Changelog**: https://github.com/moataz-01/filament-notification-sound/compare/v1.0.3...v1.0.4
 
+## v1.0.3 - 2026-02-11
+
+### What's Changed
+
+* Now requires PHP 8.2 or higher (previously 8.1)
+* Updated the development dependencies and CI workflows
+
+**Full Changelog**: https://github.com/moataz-01/filament-notification-sound/compare/v1.0.2...v1.0.3
+
+## v1.0.2 - 2026-02-10
+
+### What's Changed
+
+* Added support for Filament 5
+* Dropped support for Filament 3
+* Added a "New Notification!" tooltip on the notification button when a notification arrives
+* Added a flashing page title with the unread count, which stops at the next click, key press or touch
+* Replaced the pulse animation with a short bell shake
+
+**Full Changelog**: https://github.com/moataz-01/filament-notification-sound/compare/v1.0.1...v1.0.2
+
+## v1.0.1 - 2026-01-22
+
+Fixed error caused by hasViews() when views directory doesn't exist
+
+### What's Changed
+
+* Remove view registration from package configuration by @souzajluiz in https://github.com/moataz-01/filament-notification-sound/pull/3
+
+### New Contributors
+
+* @souzajluiz made their first contribution in https://github.com/moataz-01/filament-notification-sound/pull/3
+
+**Full Changelog**: https://github.com/moataz-01/filament-notification-sound/compare/v1.0.0...v1.0.1
+
 ## 1.0.0 - 2025-11-30
 
 - Initial release
