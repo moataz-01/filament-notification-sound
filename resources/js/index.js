@@ -76,19 +76,31 @@ document.addEventListener('livewire:initialized', () => {
     document.addEventListener('keydown', unlockAudio)
     document.addEventListener('touchstart', unlockAudio)
 
-    const getUnreadCount = () => {
-        // Try multiple selectors to find the notification badge
-        const selectors = [
-            '.fi-topbar-database-notifications-btn .fi-badge span', // Filament v5 structure
-            '.fi-topbar-database-notifications-btn .fi-badge', // Fallback
-            '.fi-icon-btn-badge-ctn .fi-badge', // Generic icon button badge
-            '[x-ref="notifications-trigger"] span', // Common Filament v3
-        ]
+    const defaultUnreadSelectors = [
+        '.fi-topbar-database-notifications-btn .fi-badge span', // Filament v4/v5 topbar
+        '.fi-topbar-database-notifications-btn .fi-badge', // Filament v4/v5 topbar fallback
+        '.fi-sidebar-database-notifications-btn-badge-ctn .fi-badge span', // Filament v4/v5 sidebar
+        '.fi-sidebar-database-notifications-btn-badge-ctn .fi-badge', // Filament v4/v5 sidebar fallback
+        '.fi-sidebar-database-notifications-btn .fi-badge', // Sidebar fallback
+        '[x-ref="notifications-trigger"] span', // Common Filament v3
+    ]
 
-        for (const selector of selectors) {
+    const customSelectors = Array.isArray(config.selectors)
+        ? config.selectors.filter(
+              (selector) =>
+                  typeof selector === 'string' && selector.trim() !== '',
+          )
+        : []
+
+    const unreadSelectors =
+        customSelectors.length > 0 ? customSelectors : defaultUnreadSelectors
+
+    const getUnreadCount = () => {
+        for (const selector of unreadSelectors) {
             const el = document.querySelector(selector)
             if (el) {
-                const count = parseInt(el.innerText)
+                const rawText = (el.textContent || el.innerText || '').trim()
+                const count = parseInt(rawText, 10)
                 if (!isNaN(count)) {
                     return count
                 }
@@ -97,12 +109,56 @@ document.addEventListener('livewire:initialized', () => {
         return 0
     }
 
+    const isNotificationComponent = (component) => {
+        if (!component) return false
+
+        if (
+            typeof component.name === 'string' &&
+            component.name.includes('database-notifications')
+        ) {
+            return true
+        }
+
+        const el = component.el
+        if (!el || typeof el.querySelector !== 'function') return false
+
+        if (
+            (typeof el.matches === 'function' &&
+                el.matches('.fi-no-database')) ||
+            el.querySelector(
+                '.fi-no-database, .fi-topbar-database-notifications-btn, .fi-sidebar-database-notifications-btn, [x-ref="notifications-trigger"]',
+            )
+        ) {
+            return true
+        }
+
+        if (customSelectors.length > 0) {
+            return customSelectors.some((selector) => {
+                try {
+                    return (
+                        (typeof el.matches === 'function' &&
+                            el.matches(selector)) ||
+                        Boolean(el.querySelector(selector))
+                    )
+                } catch {
+                    return false
+                }
+            })
+        }
+
+        return false
+    }
+
     // Initialize count
     unreadCount = getUnreadCount()
 
     // Livewire v4 hook system
     if (window.Livewire && typeof window.Livewire.hook === 'function') {
         window.Livewire.hook('effect', ({ component }) => {
+            if (!isNotificationComponent(component)) {
+                return
+            }
+
             // Poll for notification count changes
             setTimeout(() => {
                 const newCount = getUnreadCount()
@@ -119,8 +175,8 @@ document.addEventListener('livewire:initialized', () => {
                     // Trigger animation
                     if (config.showAnimation) {
                         const badgeSelectors = [
-                            '.fi-topbar-database-notifications-btn', // Button wrapper
-                            '.fi-icon-btn-badge-ctn', // Icon badge container
+                            '.fi-topbar-database-notifications-btn', // Topbar button wrapper
+                            '.fi-sidebar-database-notifications-btn', // Sidebar button wrapper
                             '[x-ref="notifications-trigger"]', // Fallback
                         ]
 
