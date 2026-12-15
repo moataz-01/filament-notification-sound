@@ -21,10 +21,11 @@ class FilamentNotificationSoundServiceProvider extends PackageServiceProvider
 
     public function packageBooted(): void
     {
-        // Register assets
+        // Register assets as loaded on request so `filament:assets` still publishes
+        // them without auto-injecting them into panels without the plugin.
         FilamentAsset::register([
-            Js::make('filament-notification-sound', __DIR__ . '/../resources/dist/js/notification-sound.js'),
-            Css::make('filament-notification-sound', __DIR__ . '/../resources/dist/css/notification-sound.css'),
+            Js::make('filament-notification-sound', __DIR__ . '/../resources/dist/js/notification-sound.js')->loadedOnRequest(),
+            Css::make('filament-notification-sound', __DIR__ . '/../resources/dist/css/notification-sound.css')->loadedOnRequest(),
         ], package: static::$name);
         // Publish sound files
         $this->publishes([
