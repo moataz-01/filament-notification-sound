@@ -7,7 +7,7 @@
         "build": "vite build"
     },
     "devDependencies": {
-        "@tailwindcss/postcss": "^4.1.17",
+        "@tailwindcss/postcss": "^4.3.5",
         "autoprefixer": "^10.7.1",
         "baseline-browser-mapping": "^2.11.44",
         "postcss": "^8.5.6",
