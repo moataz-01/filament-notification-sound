@@ -23,7 +23,8 @@ jobs:
           coverage: none
 
       - name: Install dependencies
-        run: composer install --prefer-dist --no-interaction --no-dev
+        # post-autoload-dump calls testbench, which is a dev dependency.
+        run: composer install --prefer-dist --no-interaction --no-dev --no-scripts
 
       - name: Build assets
         run: |
