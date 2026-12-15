@@ -5,7 +5,10 @@ namespace Moataz01\FilamentNotificationSound;
 use Closure;
 use Filament\Contracts\Plugin;
 use Filament\Panel;
+use Filament\Support\Assets\Css;
+use Filament\Support\Assets\Js;
 use Filament\Support\Concerns\EvaluatesClosures;
+use Filament\Support\Facades\FilamentAsset;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\Facades\Blade;
 
@@ -33,20 +36,60 @@ class FilamentNotificationSoundPlugin implements Plugin
         if (! $this->evaluate($this->enabled)) {
             return;
         }
+
+        $panelId = $panel->getId();
+
+        $panel->renderHook(
+            PanelsRenderHook::STYLES_AFTER,
+            fn (): string => $this->isCurrentPanel($panelId)
+                ? $this->renderStyles()
+                : '',
+        );
+
         $panel->renderHook(
             PanelsRenderHook::BODY_END,
-            fn (): string => Blade::render(
-                '<script>window.filamentNotificationSoundConfig = @js($config)</script>',
-                [
-                    'config' => [
-                        'soundPath' => $this->evaluate($this->soundPath),
-                        'showAnimation' => $this->evaluate($this->showAnimation),
-                        'volume' => $this->evaluate($this->volume),
-                        'selectors' => $this->evaluate($this->selectors),
-                    ],
-                ]
-            )
+            fn (): string => $this->isCurrentPanel($panelId)
+                ? $this->renderScripts()
+                : '',
         );
+    }
+
+    protected function isCurrentPanel(string $panelId): bool
+    {
+        $currentPanel = filament()->getCurrentPanel();
+
+        return $currentPanel === null || $currentPanel->getId() === $panelId;
+    }
+
+    protected function renderStyles(): string
+    {
+        return collect(FilamentAsset::getStyles([FilamentNotificationSoundServiceProvider::$name]))
+            ->map(fn (Css $asset): string => $asset->getHtml()->toHtml())
+            ->implode("\n");
+    }
+
+    protected function renderScripts(): string
+    {
+        $configScript = Blade::render(
+            '<script>window.filamentNotificationSoundConfig = @js($config)</script>',
+            [
+                'config' => [
+                    'soundPath' => $this->evaluate($this->soundPath),
+                    'showAnimation' => $this->evaluate($this->showAnimation),
+                    'volume' => $this->evaluate($this->volume),
+                    'selectors' => $this->evaluate($this->selectors),
+                ],
+            ]
+        );
+
+        $assetScripts = collect(FilamentAsset::getScripts([FilamentNotificationSoundServiceProvider::$name]))
+            ->map(fn (Js $asset): string => $asset->getHtml()->toHtml())
+            ->implode("\n");
+
+        return implode("\n", array_filter([
+            $configScript,
+            $assetScripts,
+        ]));
     }
 
     public function boot(Panel $panel): void
